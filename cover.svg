@@ -1,0 +1,72 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>SVG to Icon Component — cover</title>
+<style>text{font-family:Inter,-apple-system,'Helvetica Neue',Arial,sans-serif;}</style>
+<defs>
+<linearGradient id="panelGrad" x1="0" y1="0" x2="620" y2="1080" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#0D99FF"/><stop offset="1" stop-color="#9747FF"/>
+</linearGradient>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#1A1A1A" stroke-width="2"/></symbol>
+<symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="#1A1A1A" stroke-width="2"/></symbol>
+<symbol id="i-tri" viewBox="0 0 24 24"><path d="M12 4.5 L19.5 18.5 L4.5 18.5 Z" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5 V19 M5 12 H19" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 4 L20 12 L12 20 L4 12 Z" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4 L13.6 10.4 L20 12 L13.6 13.6 L12 20 L10.4 13.6 L4 12 L10.4 10.4 Z" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/></symbol>
+</defs>
+
+<rect width="1920" height="1080" fill="#FFFFFF"/>
+<rect width="620" height="1080" fill="url(#panelGrad)"/>
+
+<rect x="80" y="324" width="36" height="36" rx="8" fill="#FFFFFF" fill-opacity="0.55"/>
+<rect x="128" y="308" width="52" height="52" rx="11" fill="#FFFFFF" fill-opacity="0.8"/>
+<rect x="192" y="288" width="72" height="72" rx="15" fill="#FFFFFF"/>
+
+<text x="80" y="470" font-size="72" font-weight="700" fill="#FFFFFF">SVG to Icon</text>
+<text x="80" y="552" font-size="72" font-weight="700" fill="#FFFFFF">Component</text>
+
+<text x="82" y="642" font-size="30" fill="#FFFFFF" fill-opacity="0.92">One SVG in, a full set of</text>
+<text x="82" y="680" font-size="30" fill="#FFFFFF" fill-opacity="0.92">sized icons out.</text>
+
+<text x="82" y="784" font-size="26" font-weight="500" fill="#FFFFFF" fill-opacity="0.85">16 · 24 · 32 · 40 · 48 px</text>
+
+<rect x="740" y="240" width="130" height="600" rx="16" fill="none" stroke="#9747FF" stroke-width="2.5" stroke-dasharray="9 6"/>
+<use href="#i-circle" x="794" y="313" width="22" height="22"/>
+<use href="#i-circle" x="789" y="416" width="32" height="32"/>
+<use href="#i-circle" x="784" y="519" width="42" height="42"/>
+<use href="#i-circle" x="778" y="621" width="54" height="54"/>
+<use href="#i-circle" x="772" y="723" width="66" height="66"/>
+
+<rect x="930" y="240" width="130" height="600" rx="16" fill="none" stroke="#9747FF" stroke-width="2.5" stroke-dasharray="9 6"/>
+<use href="#i-square" x="984" y="313" width="22" height="22"/>
+<use href="#i-square" x="979" y="416" width="32" height="32"/>
+<use href="#i-square" x="974" y="519" width="42" height="42"/>
+<use href="#i-square" x="968" y="621" width="54" height="54"/>
+<use href="#i-square" x="962" y="723" width="66" height="66"/>
+
+<rect x="1120" y="240" width="130" height="600" rx="16" fill="none" stroke="#9747FF" stroke-width="2.5" stroke-dasharray="9 6"/>
+<use href="#i-tri" x="1174" y="313" width="22" height="22"/>
+<use href="#i-tri" x="1169" y="416" width="32" height="32"/>
+<use href="#i-tri" x="1164" y="519" width="42" height="42"/>
+<use href="#i-tri" x="1158" y="621" width="54" height="54"/>
+<use href="#i-tri" x="1152" y="723" width="66" height="66"/>
+
+<rect x="1310" y="240" width="130" height="600" rx="16" fill="none" stroke="#9747FF" stroke-width="2.5" stroke-dasharray="9 6"/>
+<use href="#i-plus" x="1364" y="313" width="22" height="22"/>
+<use href="#i-plus" x="1359" y="416" width="32" height="32"/>
+<use href="#i-plus" x="1354" y="519" width="42" height="42"/>
+<use href="#i-plus" x="1348" y="621" width="54" height="54"/>
+<use href="#i-plus" x="1342" y="723" width="66" height="66"/>
+
+<rect x="1500" y="240" width="130" height="600" rx="16" fill="none" stroke="#9747FF" stroke-width="2.5" stroke-dasharray="9 6"/>
+<use href="#i-diamond" x="1554" y="313" width="22" height="22"/>
+<use href="#i-diamond" x="1549" y="416" width="32" height="32"/>
+<use href="#i-diamond" x="1544" y="519" width="42" height="42"/>
+<use href="#i-diamond" x="1538" y="621" width="54" height="54"/>
+<use href="#i-diamond" x="1532" y="723" width="66" height="66"/>
+
+<rect x="1690" y="240" width="130" height="600" rx="16" fill="none" stroke="#9747FF" stroke-width="2.5" stroke-dasharray="9 6"/>
+<use href="#i-spark" x="1744" y="313" width="22" height="22"/>
+<use href="#i-spark" x="1739" y="416" width="32" height="32"/>
+<use href="#i-spark" x="1734" y="519" width="42" height="42"/>
+<use href="#i-spark" x="1728" y="621" width="54" height="54"/>
+<use href="#i-spark" x="1722" y="723" width="66" height="66"/>
+</svg>

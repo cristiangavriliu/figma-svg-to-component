@@ -1,0 +1,260 @@
+<!-- UI for SVG to Icon Component -->
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px; color: #1a1a1a; margin: 0; padding: 14px;
+  }
+  label { display: block; font-weight: 600; margin: 10px 0 4px; }
+  .drop {
+    border: 2px dashed #c8c8c8; border-radius: 8px; padding: 16px 10px;
+    text-align: center; color: #666; cursor: pointer; transition: .15s;
+  }
+  .drop.loaded { border-color: #14ae5c; background: #e9faf0; color: #0a7d2c; }
+  .drop.loaded strong { color: #0a7d2c; }
+  .drop.hover { border-color: #0d99ff; background: #e7f4ff; color: #0d6fbf; }
+  .drop strong { color: #0d99ff; }
+  .drop .fname { display: block; margin-top: 6px; font-size: 11px; color: #0a7d2c; font-weight: 600; }
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 8px; border: 1px solid #d9d9d9; border-radius: 6px; font-size: 12px;
+  }
+  input:disabled { background: #f3f3f3; color: #bbb; cursor: not-allowed; }
+  label.muted { color: #999; }
+
+  /* editable size/stroke table */
+  .thead, .trow {
+    display: grid; grid-template-columns: 1fr 72px 70px 22px; gap: 6px; align-items: center;
+  }
+  .thead { margin: 12px 0 6px; font-weight: 600; font-size: 11px; color: #555; }
+  .thead .strokes-h { display: flex; align-items: center; gap: 5px; cursor: pointer; margin: 0; font-weight: 600; }
+  .thead .strokes-h input { margin: 0; }
+  #rows { max-height: 188px; overflow-y: auto; }
+  .trow { margin-bottom: 6px; }
+  .trow input { padding: 6px 8px; }
+  .cell-size { display: flex; align-items: center; gap: 4px; }
+  .cell-size .px { color: #aaa; font-size: 11px; }
+  .del {
+    border: none; background: none; color: #bbb; cursor: pointer;
+    font-size: 18px; line-height: 1; padding: 0; text-align: center;
+  }
+  .del:hover { color: #d40000; }
+  .rowbtns { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+  .add {
+    flex: 1; background: #f0f0f0; border: none; border-radius: 6px; padding: 8px;
+    cursor: pointer; font-weight: 600; font-size: 12px; color: #333;
+  }
+  .add:hover { background: #e6e6e6; }
+  .reset { background: none; border: none; color: #888; cursor: pointer; font-size: 11px; text-decoration: underline; }
+  .reset:hover { color: #333; }
+
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  button.primary, button.ghost { flex: 1; padding: 10px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 12px; }
+  .primary { background: #0d99ff; color: #fff; }
+  .primary:disabled { cursor: default; opacity: .9; }
+  .ghost { background: #f0f0f0; color: #333; }
+  .spinner {
+    display: inline-block; width: 13px; height: 13px; vertical-align: -2px;
+    border: 2px solid rgba(255,255,255,.45); border-top-color: #fff;
+    border-radius: 50%; animation: spin .6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { color: #d40000; margin-top: 10px; min-height: 14px; text-align: center; }
+</style>
+
+<div class="drop" id="drop">
+  Drop one or more <strong>.svg files</strong> here, or click to choose
+  <span class="fname" id="fname"></span>
+</div>
+<input type="file" id="file" accept=".svg,image/svg+xml" multiple style="display:none" />
+
+<label id="nameLabel">Component name</label>
+<input id="name" type="text" placeholder="icon" />
+
+<div class="thead">
+  <span>Name</span>
+  <span>Size</span>
+  <label class="strokes-h"><input type="checkbox" id="strokesOn" checked /> Strokes</label>
+  <span></span>
+</div>
+<div id="rows"></div>
+<div class="rowbtns">
+  <button class="add" id="add">+ Add size</button>
+  <button class="reset" id="reset" title="Restore the default rows">Reset</button>
+</div>
+
+<div class="row">
+  <button class="ghost" id="cancel">Cancel</button>
+  <button class="primary" id="go">Generate</button>
+</div>
+
+<div class="err" id="err"></div>
+
+<script>
+  function el(id) { return document.getElementById(id); }
+  var icons = []; // [{ name, svg }] from dropped/chosen files
+  var drop = el("drop"), fileInput = el("file"), fname = el("fname");
+  var nameInput = el("name"), nameLabel = el("nameLabel"), err = el("err");
+  var rowsEl = el("rows"), strokesEl = el("strokesOn"), go = el("go");
+
+  function showErr(text) { err.style.color = "#d40000"; err.textContent = text; }
+  function clearErr() { err.textContent = ""; }
+
+  // Spinner + disabled state on the Generate button while the plugin works.
+  function setLoading(on) {
+    go.disabled = on;
+    go.innerHTML = on ? '<span class="spinner"></span> Generating…' : 'Generate';
+  }
+
+  /* ---- editable size/stroke rows ---- */
+  function makeRow(data) {
+    data = data || { name: "", size: 24, stroke: 2 };
+    var row = document.createElement("div");
+    row.className = "trow";
+    row.innerHTML =
+      '<input type="text" class="i-name" placeholder="name" />' +
+      '<span class="cell-size"><input type="number" class="i-size" min="1" step="1" /><span class="px">px</span></span>' +
+      '<input type="number" class="i-stroke" min="0" step="0.1" />' +
+      '<button class="del" title="Remove row">×</button>';
+    row.querySelector(".i-name").value = data.name == null ? "" : data.name;
+    row.querySelector(".i-size").value = data.size;
+    row.querySelector(".i-stroke").value = data.stroke;
+    row.querySelector(".del").onclick = function () { row.remove(); saveConfig(); };
+    return row;
+  }
+
+  function renderRows(rows) {
+    rowsEl.innerHTML = "";
+    (rows || []).forEach(function (r) { rowsEl.appendChild(makeRow(r)); });
+    applyStrokesEnabled();
+  }
+
+  function collectRows() {
+    return [].slice.call(rowsEl.querySelectorAll(".trow")).map(function (row) {
+      return {
+        name: row.querySelector(".i-name").value.trim(),
+        size: Number(row.querySelector(".i-size").value),
+        stroke: Number(row.querySelector(".i-stroke").value)
+      };
+    });
+  }
+
+  function applyStrokesEnabled() {
+    var on = strokesEl.checked;
+    [].slice.call(rowsEl.querySelectorAll(".i-stroke")).forEach(function (i) { i.disabled = !on; });
+  }
+
+  function saveConfig() {
+    parent.postMessage({ pluginMessage: { type: "save", rows: collectRows(), strokesOn: strokesEl.checked } }, "*");
+  }
+
+  el("add").onclick = function () { rowsEl.appendChild(makeRow()); applyStrokesEnabled(); saveConfig(); };
+  el("reset").onclick = function () { parent.postMessage({ pluginMessage: { type: "reset" } }, "*"); };
+  strokesEl.onchange = function () { applyStrokesEnabled(); saveConfig(); };
+  rowsEl.addEventListener("change", saveConfig); // edits to name/size/stroke
+
+  /* ---- file drop ---- */
+  function isSvg(file) {
+    return file && (/\.svg$/i.test(file.name) || (file.type || "").indexOf("svg") !== -1);
+  }
+
+  function readFileText(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result || "")); };
+      r.onerror = function () { reject(new Error("Could not read " + file.name)); };
+      r.readAsText(file);
+    });
+  }
+
+  function handleFiles(fileList) {
+    var files = [].slice.call(fileList || []).filter(isSvg);
+    if (!files.length) { showErr("Drop .svg files only."); return; }
+    clearErr();
+    Promise.all(files.map(function (f) {
+      return readFileText(f).then(function (txt) {
+        return { name: f.name.replace(/\.svg$/i, ""), svg: txt };
+      });
+    })).then(function (read) {
+      icons = read;
+      reflectIcons();
+    }).catch(function (e) { showErr(String(e && e.message ? e.message : e)); });
+  }
+
+  // Single icon keeps the name editable; multiple icons gray it out and take
+  // each name from its own file. The drop box turns green once files load.
+  function reflectIcons() {
+    if (icons.length > 1) {
+      fname.textContent = "✓ " + icons.length + " SVGs loaded";
+      nameInput.disabled = true;
+      nameInput.value = "";
+      nameLabel.textContent = "Component name (from filenames)";
+      nameLabel.classList.add("muted");
+    } else {
+      nameInput.disabled = false;
+      nameLabel.textContent = "Component name";
+      nameLabel.classList.remove("muted");
+      if (icons.length === 1) {
+        fname.textContent = "✓ " + icons[0].name + ".svg";
+        if (!nameInput.value) nameInput.value = icons[0].name;
+      } else {
+        fname.textContent = "";
+      }
+    }
+    drop.classList.toggle("loaded", icons.length > 0);
+  }
+
+  drop.onclick = function () { fileInput.click(); };
+  fileInput.onchange = function (e) { handleFiles(e.target.files); };
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("hover"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("hover"); });
+  });
+  drop.addEventListener("drop", function (e) { handleFiles(e.dataTransfer && e.dataTransfer.files); });
+
+  /* ---- actions ---- */
+  // After a successful run, clear the dropped files so the same set can't be
+  // re-generated by mashing the button — a fresh drop is required.
+  function resetInputs() {
+    icons = [];
+    nameInput.value = "";
+    reflectIcons(); // clears the filename label, name field, and green state
+  }
+
+  el("cancel").onclick = function () {
+    parent.postMessage({ pluginMessage: { type: "cancel" } }, "*");
+  };
+
+  go.onclick = function () {
+    clearErr();
+    if (!icons.length) { showErr("Drop an SVG file first."); return; }
+    var payload = icons.length === 1
+      ? [{ name: (nameInput.value.trim() || icons[0].name), svg: icons[0].svg }]
+      : icons.map(function (ic) { return { name: ic.name, svg: ic.svg }; });
+    parent.postMessage({ pluginMessage: { type: "generate", icons: payload, rows: collectRows(), strokesOn: strokesEl.checked } }, "*");
+    setLoading(true);
+  };
+
+  onmessage = function (e) {
+    var msg = e.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === "init") {
+      var cfg = msg.config || {};
+      strokesEl.checked = cfg.strokesOn !== false;
+      renderRows(cfg.rows && cfg.rows.length ? cfg.rows : []);
+    }
+    if (msg.type === "error") {
+      setLoading(false);
+      err.style.color = "#d40000"; err.textContent = msg.message;
+    }
+    if (msg.type === "done") {
+      setLoading(false);
+      err.style.color = "#0a7d2c"; err.textContent = msg.message;
+      resetInputs(); // clear the selection so the same files aren't re-generated
+    }
+  };
+
+  // Ask the plugin for the saved (or default) table.
+  parent.postMessage({ pluginMessage: { type: "init-request" } }, "*");
+</script>
