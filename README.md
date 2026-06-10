@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="cover.png" alt="SVG to Icon Component" width="100%" />
+</p>
+
 # SVG to Icon Component
 
 A Figma plugin that turns an SVG into a ready-to-use icon in several sizes.
